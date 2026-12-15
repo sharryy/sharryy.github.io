@@ -13,16 +13,23 @@
         }
 
         :root {
-            --bg: #0d0f0e;
-            --text: #c9c9c9;
-            --dim: #6f6f6f;
-            --accent: #35c98a;
+            --bg: #111214;
+            --text: #cfcfcf;
+            --dim: #6b6e75;
+            --faint: #3a3d43;
+            --accent: #e8a33d;   /* amber: labels, name */
+            --label: #7fb4ca;    /* cyan: section symbols */
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        ::selection {
+            background: var(--accent);
+            color: var(--bg);
         }
 
         body {
@@ -34,15 +41,13 @@
         }
 
         main {
-            max-width: 640px;
+            max-width: 720px;
             margin: 0 auto;
             padding: 4rem 1.25rem 6rem;
         }
 
-        .joke {
+        .hello {
             color: var(--dim);
-            font-size: 0.85rem;
-            margin-bottom: 4rem;
         }
 
         h1 {
@@ -56,19 +61,48 @@
             margin-bottom: 3rem;
         }
 
+        /* sections read like a disassembly listing:
+           00401000 <now>:
+             +0x00  entry */
         h2 {
-            color: var(--accent);
             font-size: 1rem;
             font-weight: normal;
-            margin: 2.5rem 0 0.75rem;
+            margin: 2.75rem 0 0.75rem;
+            color: var(--label);
+        }
+
+        h2 .addr {
+            color: var(--dim);
+            margin-right: 0.6rem;
+        }
+
+        @counter-style hex {
+            system: numeric;
+            symbols: "0" "1" "2" "3" "4" "5" "6" "7" "8" "9" "a" "b" "c" "d" "e" "f";
+            pad: 2 "0";
         }
 
         ul {
             list-style: none;
+            counter-reset: off -16;
+            border-left: 1px solid var(--faint);
+            margin-left: 0.35rem;
         }
 
         li {
-            margin-bottom: 0.75rem;
+            counter-increment: off 16;
+            position: relative;
+            padding-left: 4.5rem;
+            margin-bottom: 0.9rem;
+        }
+
+        li::before {
+            content: "+0x" counter(off, hex);
+            position: absolute;
+            left: 0.9rem;
+            top: 0.1rem;
+            color: var(--faint);
+            font-size: 0.8rem;
         }
 
         .dates {
@@ -84,11 +118,14 @@
         a {
             color: var(--text);
             text-decoration: underline;
+            text-decoration-color: var(--faint);
             text-underline-offset: 3px;
+            transition: color 0.15s, text-decoration-color 0.15s;
         }
 
         a:hover {
             color: var(--accent);
+            text-decoration-color: var(--accent);
         }
 
         /* a small pile of postcards; grayscale until hover, fans apart on hover.
@@ -148,26 +185,34 @@
             padding-top: 0.4rem;
         }
 
-        @media (max-width: 620px) {
-            .postcards {
-                float: none;
-                margin: 1.5rem auto 3rem;
-            }
-        }
-
         .links {
             margin-top: 3.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--faint);
         }
 
         .links a {
             margin-right: 1.25rem;
         }
+
+        @media (max-width: 620px) {
+            .postcards {
+                float: none;
+                margin: 1.5rem auto 3rem;
+            }
+
+            li {
+                padding-left: 1rem;
+            }
+
+            li::before {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
 <main>
-    <p class="joke">.css.fear { position: relative, display: none}; /* even the AI won't fix this */</p>
-
     <div class="postcards" tabindex="0">
         <figure class="postcard">
             <img src="assets/postcard-thailand.jpg" alt="Freefall during a skydive over the Thai coast">
@@ -179,22 +224,20 @@
         </figure>
     </div>
 
-    <p>Hello I&rsquo;m</p>
+    <p class="hello">Hello I&rsquo;m</p>
     <h1>Shehryar Amin</h1>
-    <p class="tagline">A security researcher and software engineer who likes taking binaries apart and
-        poking at low-level stuff, but still can&rsquo;t center a div without asking the AI</p>
+    <p class="tagline">A security researcher and software engineer who knows their way around figuring stuff out</p>
 
-    <h2>now</h2>
+    <h2><span class="addr">00401000</span>&lt;now&gt;:</h2>
     <ul>
         <li>Master&rsquo;s thesis at <a href="https://distrinet.cs.kuleuven.be" target="_blank" rel="noopener">DistriNet</a>, KU Leuven
-            <span class="dates">2027</span><br>
-            <span class="detail">systems security research</span></li>
+            <span class="dates">2027</span></li>
         <li>MSc Computer Science at Uppsala University <span class="dates">2025&ndash;2027</span><br>
             <span class="detail">exchange semester at Ghent University: x86 reverse engineering with Ghidra,
             secure software systems</span></li>
     </ul>
 
-    <h2>research</h2>
+    <h2><span class="addr">00401040</span>&lt;research&gt;:</h2>
     <ul>
         <li>Research Assistant, Uppsala University <span class="dates">2026</span><br>
             <span class="detail">symbolic execution (KLEE) for IoT protocol testing; found a response-spoofing flaw
@@ -203,7 +246,7 @@
             <span class="detail">MSP430 exploitation: ROP, format strings, heap unlink, ASLR bypass</span></li>
     </ul>
 
-    <h2>before</h2>
+    <h2><span class="addr">00401080</span>&lt;before&gt;:</h2>
     <ul>
         <li>Backend Engineer, <a href="https://redirhub.com" target="_blank" rel="noopener">Redirhub</a>
             <span class="dates">2024&ndash;2026</span><br>
@@ -218,7 +261,7 @@
     </ul>
 
     <!-- WRITINGS: add a <li> per post -->
-    <h2>writings</h2>
+    <h2><span class="addr">004010c0</span>&lt;writings&gt;:</h2>
     <ul>
         <li><a href="https://sharryy.hashnode.dev/hacking-sqlite-functions-in-php" target="_blank" rel="noopener">Hacking
             SQLite functions in PHP</a> <span class="dates">2024</span><br>
