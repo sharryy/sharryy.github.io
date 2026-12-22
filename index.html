@@ -5,20 +5,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Sharryy</title>
     <link rel="icon" type="image/x-icon" href="logo.svg">
+    <script>
+        // apply a saved theme before first paint so there's no flash
+        try {
+            var t = localStorage.getItem("theme");
+            if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+        } catch (e) {}
+    </script>
     <style>
         @font-face {
-            font-family: "Dank Mono";
-            src: url("fonts/dank-mono-regular.otf") format("opentype");
+            font-family: "JetBrains Mono";
+            src: url("fonts/jetbrains-mono-regular.woff2") format("woff2");
             font-display: swap;
         }
 
+        /* dark by default; light follows the system setting unless the
+           toggle in the footer picked a theme (stored as data-theme) */
         :root {
+            color-scheme: dark;
             --bg: #111214;
-            --text: #cfcfcf;
-            --dim: #6b6e75;
-            --faint: #3a3d43;
+            --text: #e0e0e0;
+            --dim: #9fa2a8;      /* 7.3:1 on bg */
+            --faint: #50535a;    /* decorative only: offsets, rules */
             --accent: #e8a33d;   /* amber: labels, name */
             --label: #7fb4ca;    /* cyan: section symbols */
+            --card-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme="dark"]) {
+                color-scheme: light;
+                --bg: #f6f5f1;
+                --text: #1c1d1f;
+                --dim: #4d4f55;      /* 7.5:1 on bg */
+                --faint: #9d9fa4;
+                --accent: #985400;
+                --label: #25627c;
+                --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+            }
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --bg: #f6f5f1;
+            --text: #1c1d1f;
+            --dim: #4d4f55;
+            --faint: #9d9fa4;
+            --accent: #985400;
+            --label: #25627c;
+            --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
         }
 
         * {
@@ -35,8 +70,9 @@
         body {
             background: var(--bg);
             color: var(--text);
-            font-family: "Dank Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-            font-size: 16px;
+            font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            font-variant-ligatures: none;   /* keep "<now>:" literal */
+            font-size: 17px;
             line-height: 1.7;
         }
 
@@ -67,7 +103,7 @@
         h2 {
             font-size: 1rem;
             font-weight: normal;
-            margin: 2.75rem 0 0.75rem;
+            margin: 3.75rem 0 1.25rem;
             color: var(--label);
         }
 
@@ -93,7 +129,11 @@
             counter-increment: off 16;
             position: relative;
             padding-left: 4.5rem;
-            margin-bottom: 0.9rem;
+            margin-bottom: 1.6rem;
+        }
+
+        li:last-child {
+            margin-bottom: 0;
         }
 
         li::before {
@@ -106,19 +146,40 @@
         }
 
         .dates {
+            white-space: nowrap;   /* never split 2024–2026 */
             color: var(--dim);
-            font-size: 0.85rem;
+            font-size: 0.9rem;
         }
 
         .detail {
             color: var(--dim);
-            font-size: 0.9rem;
+            font-size: 0.95rem;
+        }
+
+        /* finding on the left, status on the right */
+        .findings {
+            display: grid;
+            grid-template-columns: max-content auto;
+            column-gap: 2rem;
+            margin-top: 0.75rem;
+            row-gap: 0.3rem;
+            line-height: 1.5;
+            color: var(--dim);
+            font-size: 0.95rem;
+        }
+
+        .findings a {
+            color: var(--dim);
+        }
+
+        .findings .ok {
+            color: var(--label);
         }
 
         a {
             color: var(--text);
             text-decoration: underline;
-            text-decoration-color: var(--faint);
+            text-decoration-color: var(--dim);
             text-underline-offset: 3px;
             transition: color 0.15s, text-decoration-color 0.15s;
         }
@@ -128,27 +189,20 @@
             text-decoration-color: var(--accent);
         }
 
-        /* a small pile of postcards; grayscale until hover, fans apart on hover.
-           To add a card: copy a <figure class="postcard"> block inside .postcards
-           (up to 3 are styled). */
+        /* a single postcard; grayscale and tilted until hover */
         .postcards {
             float: right;
-            position: relative;
-            width: 210px;
-            height: 295px;
-            margin: 0 0 1.5rem 2rem;
+            width: 200px;
+            margin: 0.75rem 0 2.5rem 2.5rem;
         }
 
-        /* DOM order is pile order: the last .postcard sits on top */
         .postcard {
-            position: absolute;
-            top: 0;
-            left: 0;
             width: 200px;
             padding: 10px 10px 0.6rem;
             background: #f2f0ea;
             border-radius: 2px;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+            box-shadow: var(--card-shadow);
+            transform: rotate(-2.5deg);
             transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
         }
 
@@ -159,19 +213,10 @@
             transition: filter 0.5s ease;
         }
 
-        .postcard:nth-child(1) { transform: rotate(4deg) translateX(6px); z-index: 1; }
-        .postcard:nth-child(2) { transform: rotate(-2.5deg); z-index: 2; }
-        .postcard:nth-child(3) { transform: rotate(1.5deg) translate(3px, 4px); z-index: 3; }
-
-        /* hover: fan well apart so each card is easy to see and click */
-        .postcards:hover .postcard:nth-child(1),
-        .postcards:focus-within .postcard:nth-child(1) { transform: rotate(6deg) translate(26%, 54%); }
-
-        .postcards:hover .postcard:nth-child(2),
-        .postcards:focus-within .postcard:nth-child(2) { transform: rotate(-5deg) translate(-7%, -4%); }
-
-        .postcards:hover .postcard:nth-child(3),
-        .postcards:focus-within .postcard:nth-child(3) { transform: rotate(2deg) translate(14%, 26%); }
+        .postcards:hover .postcard,
+        .postcards:focus-within .postcard {
+            transform: rotate(0deg);
+        }
 
         .postcards:hover .postcard img,
         .postcards:focus-within .postcard img {
@@ -185,14 +230,36 @@
             padding-top: 0.4rem;
         }
 
+        .motto {
+            margin-bottom: 2rem;
+            color: var(--accent);
+        }
+
         .links {
-            margin-top: 3.5rem;
-            padding-top: 1.25rem;
+            margin-top: 4.5rem;
+            padding-top: 1.5rem;
             border-top: 1px solid var(--faint);
         }
 
         .links a {
             margin-right: 1.25rem;
+        }
+
+        /* top-right corner of the page; scrolls away with it */
+        .theme-toggle {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: none;
+            border: 0;
+            font: inherit;
+            color: var(--dim);
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+
+        .theme-toggle:hover {
+            color: var(--accent);
         }
 
         @media (max-width: 620px) {
@@ -208,21 +275,26 @@
             li::before {
                 display: none;
             }
+
+            .findings {
+                grid-template-columns: 1fr auto;
+                column-gap: 1rem;
+                row-gap: 0.6rem;
+            }
         }
     </style>
 </head>
 <body>
+<button class="theme-toggle" type="button" hidden></button>
 <main>
     <div class="postcards" tabindex="0">
-        <figure class="postcard">
-            <img src="assets/postcard-thailand.jpg" alt="Freefall during a skydive over the Thai coast">
-            <figcaption>thailand, 2024</figcaption>
-        </figure>
         <figure class="postcard">
             <img src="assets/postcard.jpg" alt="Sitting on a rock in front of a waterfall in Indonesia">
             <figcaption>indonesia, 2025</figcaption>
         </figure>
     </div>
+
+    <p class="motto">May the top always stay elusive.</p>
 
     <p class="hello">Hello I&rsquo;m</p>
     <h1>Shehryar Amin</h1>
@@ -239,9 +311,21 @@
 
     <h2><span class="addr">00401040</span>&lt;research&gt;:</h2>
     <ul>
+        <li>Research Intern, Ghent University <span class="dates">2026&ndash;2027</span><br>
+            <span class="detail">optimizing bandwidth and performance in multi-chiplet, multi-GPU systems,
+            in Lieven Eeckhout&rsquo;s Computer Systems Lab</span></li>
         <li>Research Assistant, Uppsala University <span class="dates">2026</span><br>
-            <span class="detail">symbolic execution (KLEE) for IoT protocol testing; found a response-spoofing flaw
-            and two use-after-free bugs in libcoap (CVE requests filed), plus 7 spec conformance bugs reported upstream</span></li>
+            <span class="detail">symbolic execution (KLEE) for testing CoAP implementations</span>
+            <div class="findings">
+                <a href="https://github.com/obgm/libcoap/pull/2062" target="_blank" rel="noopener">response spoofing in libcoap</a>
+                <span class="ok">fixed</span>
+                <span>2 use-after-free bugs in libcoap</span>
+                <span></span>
+                <a href="https://github.com/obgm/libcoap/issues?q=is:issue+author:sharryy" target="_blank" rel="noopener">6 conformance bugs in libcoap</a>
+                <span class="ok">all fixed</span>
+                <a href="https://github.com/keith-cullen/FreeCoAP/issues/53" target="_blank" rel="noopener">1 conformance bug in FreeCoAP</a>
+                <span>reported</span>
+            </div></li>
         <li>Microcorruption CTF <span class="dates">2026</span><br>
             <span class="detail">MSP430 exploitation: ROP, format strings, heap unlink, ASLR bypass</span></li>
     </ul>
@@ -275,5 +359,28 @@
         <a href="resume.pdf" target="_blank" rel="noopener">Resume</a>
     </p>
 </main>
+<script>
+    // footer toggle: shows the theme you'd switch to, remembers the choice
+    (function () {
+        var root = document.documentElement;
+        var btn = document.querySelector(".theme-toggle");
+        var light = window.matchMedia("(prefers-color-scheme: light)");
+        function current() {
+            return root.dataset.theme || (light.matches ? "light" : "dark");
+        }
+        function label() {
+            btn.textContent = current() === "dark" ? "light" : "dark";
+        }
+        btn.addEventListener("click", function () {
+            var next = current() === "dark" ? "light" : "dark";
+            root.dataset.theme = next;
+            try { localStorage.setItem("theme", next); } catch (e) {}
+            label();
+        });
+        light.addEventListener("change", label);
+        label();
+        btn.hidden = false;
+    })();
+</script>
 </body>
 </html>
